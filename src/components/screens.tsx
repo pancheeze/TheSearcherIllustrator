@@ -150,10 +150,10 @@ function AccessPrompt() {
 }
 
 export function UploadScreen() {
-  const router = useRouter();
   const { role, addPost } = usePrototype();
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [medium, setMedium] = useState("");
@@ -171,10 +171,11 @@ export function UploadScreen() {
     event.preventDefault();
     if (!preview) { setError("Add an image before putting it on the wall."); return; }
     const post: Artwork = { id: `submission-${Date.now()}`, title, artistId: "mara", date: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(new Date()), medium: medium || "Digital", description, tags: selectedTags.length ? selectedTags : ["Campus"], featured: false, status: "Unpublished", palette: Math.floor(Math.random() * 6), critiques: [] };
-    addPost(post); router.push("/feed");
+    addPost(post);
+    setSubmitted(true);
   }
   return <div className="page-wrap upload-page"><PageIntro label="SUBMISSION FORM / 01" title="Put it on the wall." copy="A work in progress is still a work. The room is small; the file can be too." />
-    <form className="upload-layout" onSubmit={submit}>
+    {submitted ? <div className="upload-success" role="status"><p className="eyebrow">FILED / THANK YOU</p><p>Your work is now in the archive.</p><Link className="button button-red" href="/my-works">VIEW MY WORKS ↗</Link></div> : <form className="upload-layout" onSubmit={submit}>
       <div className="upload-fields">
         <label>TITLE<input value={title} onChange={(event) => setTitle(event.target.value)} required placeholder="Give it a name, or a number." /></label>
         <label>WHAT’S THE STORY?<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={4} placeholder="A short note for the archive." /></label>
@@ -187,7 +188,7 @@ export function UploadScreen() {
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-red upload-submit" type="submit">PUT IT ON THE WALL ↗</button>
       </div>
-    </form>
+    </form>}
   </div>;
 }
 
@@ -199,7 +200,7 @@ export function MyWorksScreen() {
   const works = posts.filter((post) => post.artistId === "mara");
   if (role === "Visitor") return <AccessPrompt />;
   return <div className="page-wrap"><PageIntro label="PERSONAL FILE / MARA V." title="Your work." copy="Keep, revise, or quietly take it down. The archive is yours." /><div className="my-work-list">
-    {works.map((work) => <article className="my-work-row" key={work.id}><Link href={`/artwork/${work.id}`} className="my-work-image"><ArtworkVisual palette={work.palette} title={work.title} /></Link><div className="my-work-details">{editing === work.id ? <form onSubmit={(event) => { event.preventDefault(); updatePost({ ...work, title: editTitle, description: editDescription }); setEditing(null); }}><input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} aria-label="Edit title" /><textarea value={editDescription} onChange={(event) => setEditDescription(event.target.value)} aria-label="Edit description" rows={2} /><button className="text-link" type="submit">SAVE ↗</button></form> : <><h2><Link href={`/artwork/${work.id}`}>{work.title}</Link></h2><p className="eyebrow">{work.date} · {work.medium}</p><p>{work.critiques.length} margin notes · {work.featured ? "On the wall" : "In the file"}</p></>}</div><div className="my-work-actions"><button className="text-link" onClick={() => { setEditing(work.id); setEditTitle(work.title); setEditDescription(work.description); }}>EDIT</button><button className="text-link destructive" onClick={() => removePost(work.id)}>REMOVE</button></div></article>)}
+    {works.map((work) => <article className="my-work-row" key={work.id}><Link href={`/artwork/${work.id}`} className="my-work-image"><ArtworkVisual palette={work.palette} title={work.title} /></Link><div className="my-work-details">{editing === work.id ? <form onSubmit={(event) => { event.preventDefault(); updatePost({ ...work, title: editTitle, description: editDescription }); setEditing(null); }}><input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} aria-label="Edit title" /><textarea value={editDescription} onChange={(event) => setEditDescription(event.target.value)} aria-label="Edit description" rows={2} /><button className="text-link" type="submit">SAVE ↗</button></form> : <><h2><Link href={`/artwork/${work.id}`}>{work.title}</Link></h2><p className="eyebrow">{work.date} · {work.medium}</p><p>{work.critiques.length} margin notes · {work.featured ? "On the wall" : "In the file"}</p></>}</div><div className="my-work-actions"><button className="text-link" onClick={() => { setEditing(work.id); setEditTitle(work.title); setEditDescription(work.description); }}>EDIT</button><button className="text-link destructive" onClick={() => { if (window.confirm("Delete this? This can't be undone.")) removePost(work.id); }}>REMOVE</button></div></article>)}
   </div></div>;
 }
 
@@ -223,9 +224,9 @@ export function AdminReviewScreen() {
   if (role !== "Admin") return <AccessPrompt />;
   return <div className="page-wrap admin-page"><PageIntro label="EDITOR’S LEDGER / 02" title="The whole pile." copy="Feature the work. Remove what shouldn’t be here. Mind the margins." />
     <div className="review-toolbar"><label>SEARCH THE FILES<input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Title or artist" /></label><span>{filtered.length} RECORDS</span></div>
-    <div className="review-list">{filtered.map((work) => <article className="review-record" key={work.id}><div className="review-main"><div className="review-thumb"><ArtworkVisual palette={work.palette} title={work.title} /></div><div className="review-title"><p className="eyebrow">{work.date} · {work.medium}</p><h2><Link href={`/artwork/${work.id}`}>{work.title}</Link></h2><p>{getArtistById(work.artistId)?.name} · {work.critiques.length} notes</p></div><div className="review-actions"><label className="status-control">STATUS<select value={work.status} onChange={(event) => setArtworkStatus(work.id, event.target.value as ArtworkStatus)}><option>Published</option><option>Unpublished</option><option>Featured</option></select></label><button className={`feature-toggle ${work.featured ? "on" : ""}`} onClick={() => toggleFeatured(work.id)} aria-pressed={work.featured}><span />{work.featured ? "ON THE WALL" : "FEATURE"}</button></div><button className="remove-button" onClick={() => removePost(work.id)}>REMOVE</button></div>
+    {filtered.length ? <div className="review-list">{filtered.map((work) => <article className="review-record" key={work.id}><div className="review-main"><div className="review-thumb"><ArtworkVisual palette={work.palette} title={work.title} /></div><div className="review-title"><p className="eyebrow">{work.date} · {work.medium}</p><h2><Link href={`/artwork/${work.id}`}>{work.title}</Link></h2><p>{getArtistById(work.artistId)?.name} · {work.critiques.length} notes</p></div><div className="review-actions"><label className="status-control">STATUS<select value={work.status} onChange={(event) => setArtworkStatus(work.id, event.target.value as ArtworkStatus)}><option>Published</option><option>Unpublished</option><option>Featured</option></select></label><button className={`feature-toggle ${work.featured ? "on" : ""}`} onClick={() => toggleFeatured(work.id)} aria-pressed={work.featured}><span />{work.featured ? "ON THE WALL" : "FEATURE"}</button></div><button className="remove-button" onClick={() => removePost(work.id)}>REMOVE</button></div>
       {work.status === "Published" && <label className="facebook-link-field">FACEBOOK POST LINK<input type="url" value={work.facebookLink ?? ""} onChange={(event) => setFacebookLink(work.id, event.target.value)} placeholder="https://facebook.com/..." /></label>}
       {work.critiques.length > 0 && <div className="review-comments">{work.critiques.map((note) => <div className="review-comment" key={note.id}><span>{getArtistById(note.artistId)?.name ?? "Mara Villanueva"}</span><p>“{note.whatWorks}” / “{note.whatNot}”</p><button className="text-link destructive" onClick={() => removeCritique(work.id, note.id)}>REMOVE NOTE</button></div>)}</div>}
-    </article>)}</div>
+    </article>)}</div> : <p className="empty-note">No results. Try another search.</p>}
   </div>;
 }

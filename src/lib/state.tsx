@@ -33,10 +33,10 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(saved) as { role?: Role; posts?: Artwork[] };
         if (parsed.role) setRole(parsed.role);
         if (parsed.posts) {
-          setPosts(parsed.posts.map((post) => ({
-            ...post,
-            status: post.status ?? (post.featured ? "Featured" : "Published"),
-          })));
+          setPosts(parsed.posts.map((post) => {
+            const status = post.status ?? (post.featured ? "Featured" : "Published");
+            return { ...post, status, featured: status === "Featured" };
+          }));
         }
       } catch (error) {
         console.error("Could not read the saved Searcher prototype state.", error);
@@ -67,8 +67,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     removePost: (id) => setPosts((current) => current.filter((item) => item.id !== id)),
     addCritique: (artworkId, critique) => setPosts((current) => current.map((item) => item.id === artworkId ? { ...item, critiques: [...item.critiques, critique] } : item)),
     removeCritique: (artworkId, critiqueId) => setPosts((current) => current.map((item) => item.id === artworkId ? { ...item, critiques: item.critiques.filter((note) => note.id !== critiqueId) } : item)),
-    toggleFeatured: (id) => setPosts((current) => current.map((item) => item.id === id ? { ...item, featured: !item.featured } : item)),
-    setArtworkStatus: (id, status) => setPosts((current) => current.map((item) => item.id === id ? { ...item, status } : item)),
+    toggleFeatured: (id) => setPosts((current) => current.map((item) => {
+      if (item.id !== id) return item;
+      const featured = !item.featured;
+      return { ...item, featured, status: featured ? "Featured" : "Published" };
+    })),
+    setArtworkStatus: (id, status) => setPosts((current) => current.map((item) => item.id === id
+      ? { ...item, status, featured: status === "Featured" }
+      : item)),
     setFacebookLink: (id, facebookLink) => setPosts((current) => current.map((item) => item.id === id ? { ...item, facebookLink } : item)),
   }), [role, posts]);
 
