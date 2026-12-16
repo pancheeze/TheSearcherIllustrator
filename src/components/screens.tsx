@@ -52,8 +52,10 @@ export function HomeScreen() {
         const touch = event.touches[0];
         setSpot({ x: ((touch.clientX - bounds.left) / bounds.width) * 100, y: ((touch.clientY - bounds.top) / bounds.height) * 100 });
       }} style={{ "--spot-x": `${spot.x}%`, "--spot-y": `${spot.y}%` } as React.CSSProperties} aria-label={`Spotlight: ${lead.title}`}>
-        <ArtworkVisual palette={lead.palette} title={lead.title} />
-        <div className="spotlight-darkening" aria-hidden="true" />
+        <ArtworkVisual className="spotlight-dark" palette={lead.palette} title={lead.title} />
+        <div className="spotlight-reveal" aria-hidden="true">
+          <ArtworkVisual palette={lead.palette} title={lead.title} />
+        </div>
         <span className="spotlight-instruction">DRAG / MOVE TO UNCOVER</span>
       </Link>
       <div className="spotlight-caption"><div><p className="eyebrow">01—{lead.date.toUpperCase()} / {lead.medium.toUpperCase()}</p><h2>{lead.title}</h2><p>{lead.description}</p></div><Link className="text-link" href={`/artwork/${lead.id}`}>OPEN THE FILE <span>↗</span></Link></div>
