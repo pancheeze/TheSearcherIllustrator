@@ -25,6 +25,17 @@ export function HomeScreen() {
   const featured = [...posts].filter((artwork) => artwork.featured).sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   const [spot, setSpot] = useState({ x: 50, y: 50 });
   const lead = featured[0];
+  useEffect(() => {
+    const updateVisibility = () => {
+      document.documentElement.dataset.visibility = document.visibilityState;
+    };
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", updateVisibility);
+      delete document.documentElement.dataset.visibility;
+    };
+  }, []);
   return <div className="home-screen">
     <section className="home-masthead">
       <div className="home-kicker"><span>THE SEARCHER</span><span>VOL. 01 / ILLUSTRATION DESK</span><span className="home-stamp">FIELD COPY / NO. 01</span></div>
@@ -41,8 +52,8 @@ export function HomeScreen() {
         const touch = event.touches[0];
         setSpot({ x: ((touch.clientX - bounds.left) / bounds.width) * 100, y: ((touch.clientY - bounds.top) / bounds.height) * 100 });
       }} style={{ "--spot-x": `${spot.x}%`, "--spot-y": `${spot.y}%` } as React.CSSProperties} aria-label={`Spotlight: ${lead.title}`}>
-        <div className="spotlight-dark"><ArtworkVisual palette={lead.palette} title={lead.title} /></div>
-        <div className="spotlight-reveal"><ArtworkVisual palette={lead.palette} title={lead.title} /></div>
+        <ArtworkVisual palette={lead.palette} title={lead.title} />
+        <div className="spotlight-darkening" aria-hidden="true" />
         <span className="spotlight-instruction">DRAG / MOVE TO UNCOVER</span>
       </Link>
       <div className="spotlight-caption"><div><p className="eyebrow">01—{lead.date.toUpperCase()} / {lead.medium.toUpperCase()}</p><h2>{lead.title}</h2><p>{lead.description}</p></div><Link className="text-link" href={`/artwork/${lead.id}`}>OPEN THE FILE <span>↗</span></Link></div>
@@ -207,10 +218,14 @@ export function MyWorksScreen() {
 
 export function AdminOverviewScreen() {
   const { role, posts } = usePrototype();
-  const quiet = getArtists().filter((artist) => Date.now() - new Date(artist.lastPosted).getTime() >= 14 * 24 * 60 * 60 * 1000);
+  const now = Date.now();
+  const quiet = getArtists().filter((artist) => new Date(artist.lastPosted).getTime() <= now - 14 * 24 * 60 * 60 * 1000);
   const noNotes = posts.filter((post) => post.critiques.length === 0);
   const morgueCount = posts.filter((post) => post.status === "Unpublished").length;
-  const week = posts.filter((post) => Date.now() - new Date(post.date).getTime() < 7 * 24 * 60 * 60 * 1000).length;
+  const week = posts.filter((post) => {
+    const uploadedAt = new Date(post.date).getTime();
+    return uploadedAt >= now - 7 * 24 * 60 * 60 * 1000 && uploadedAt <= now;
+  }).length;
   if (role !== "Admin") return <AccessPrompt />;
   return <div className="page-wrap admin-page"><PageIntro label="EDITOR’S LEDGER / 01" title="Keep the desk moving." copy="A small count of what has landed, what needs looking at, and who disappeared after midterms." />
     <div className="ledger-stats"><div><span>TOTAL FILES</span><strong>{posts.length.toString().padStart(2, "0")}</strong><small>IN THE ARCHIVE</small></div><div><span>THIS WEEK</span><strong>{week.toString().padStart(2, "0")}</strong><small>NEW ARRIVALS</small></div><div><span>WENT QUIET</span><strong>{quiet.length.toString().padStart(2, "0")}</strong><small>14+ DAYS WITHOUT A POST</small></div><div><span>NO RED PEN</span><strong>{noNotes.length.toString().padStart(2, "0")}</strong><small>STILL WAITING ON A NOTE</small></div><div className="morgue-stat"><span>IN THE MORGUE</span><strong>{morgueCount.toString().padStart(2, "0")}</strong><small>PIECES WAITING IN THE MORGUE</small></div></div>

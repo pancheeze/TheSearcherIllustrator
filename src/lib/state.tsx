@@ -53,8 +53,12 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     role,
     setRole,
     toggleTheme: () => {
-      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = nextTheme;
+      const root = document.documentElement;
+      const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = nextTheme;
+      const themeColor = window.getComputedStyle(root).getPropertyValue("--bg").trim();
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta && themeColor) themeMeta.setAttribute("content", themeColor);
       try {
         window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
       } catch (error) {
