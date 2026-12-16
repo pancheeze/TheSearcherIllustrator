@@ -2,16 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import { usePrototype } from "@/lib/state";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { role, setRole, theme, setTheme, toggleTheme } = usePrototype();
-  useEffect(() => {
-    const readingOrWriting = pathname !== "/" && pathname !== "/gallery" && !pathname.startsWith("/artist");
-    setTheme(readingOrWriting ? "light" : "dark");
-  }, [pathname, setTheme]);
+  const { role, setRole, toggleTheme } = usePrototype();
   const memberLinks = [
     { href: "/feed", label: "Feed" },
     { href: "/upload", label: "Upload" },
@@ -29,7 +24,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       : [...memberLinks, { href: "/gallery", label: "Gallery" }];
 
   return (
-    <div className={`site-frame theme-${theme}`}>
+    <div className="site-frame">
       <header className="site-header">
         <div className="site-container header-inner">
           <Link href="/" className="wordmark" aria-label="The Searcher, home">
@@ -40,7 +35,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="header-tools">
             <label className="role-switch"><span>VIEW AS</span><select aria-label="Preview role" value={role} onChange={(event) => setRole(event.target.value as "Visitor" | "Member" | "Admin")}><option>Visitor</option><option>Member</option><option>Admin</option></select></label>
-            <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}><span aria-hidden="true">{theme === "dark" ? "◐" : "◑"}</span><span className="theme-label">{theme === "dark" ? "DARK" : "LIGHT"}</span></button>
+            <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle site theme"><span className="theme-icon theme-icon-dark" aria-hidden="true">◐</span><span className="theme-icon theme-icon-light" aria-hidden="true">◑</span><span className="theme-label theme-label-dark">DARK</span><span className="theme-label theme-label-light">LIGHT</span></button>
           </div>
         </div>
       </header>

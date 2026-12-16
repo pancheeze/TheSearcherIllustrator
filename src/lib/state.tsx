@@ -6,8 +6,6 @@ import { artworks, type Artwork, type ArtworkStatus, type Critique, type Role } 
 type PrototypeState = {
   role: Role;
   setRole: (role: Role) => void;
-  theme: "dark" | "light";
-  setTheme: (theme: "dark" | "light") => void;
   toggleTheme: () => void;
   posts: Artwork[];
   addPost: (post: Artwork) => void;
@@ -22,10 +20,10 @@ type PrototypeState = {
 
 const PrototypeContext = createContext<PrototypeState | null>(null);
 const STORAGE_KEY = "searcher-prototype";
+const THEME_STORAGE_KEY = "searcher-theme";
 
 export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [role, setRole] = useState<Role>("Visitor");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [posts, setPosts] = useState<Artwork[]>(artworks);
 
   useEffect(() => {
@@ -49,15 +47,20 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ role, posts }));
-    document.documentElement.dataset.theme = theme;
-  }, [role, theme, posts]);
+  }, [role, posts]);
 
   const value = useMemo<PrototypeState>(() => ({
     role,
     setRole,
-    theme,
-    setTheme,
-    toggleTheme: () => setTheme((current) => current === "dark" ? "light" : "dark"),
+    toggleTheme: () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = nextTheme;
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      } catch (error) {
+        console.error("Could not save the selected Searcher theme.", error);
+      }
+    },
     posts,
     addPost: (post) => setPosts((current) => [post, ...current]),
     updatePost: (post) => setPosts((current) => current.map((item) => item.id === post.id ? post : item)),
@@ -67,7 +70,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     toggleFeatured: (id) => setPosts((current) => current.map((item) => item.id === id ? { ...item, featured: !item.featured } : item)),
     setArtworkStatus: (id, status) => setPosts((current) => current.map((item) => item.id === id ? { ...item, status } : item)),
     setFacebookLink: (id, facebookLink) => setPosts((current) => current.map((item) => item.id === id ? { ...item, facebookLink } : item)),
-  }), [role, theme, posts]);
+  }), [role, posts]);
 
   return <PrototypeContext.Provider value={value}>{children}</PrototypeContext.Provider>;
 }

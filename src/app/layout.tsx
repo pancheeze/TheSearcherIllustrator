@@ -3,6 +3,20 @@ import { SiteShell } from "@/components/site-shell";
 import { PrototypeProvider } from "@/lib/state";
 import "./globals.css";
 
+const themeInitScript = `(() => {
+  let savedTheme = null;
+  try {
+    savedTheme = window.localStorage.getItem("searcher-theme");
+  } catch (error) {
+    console.warn("Could not read the saved Searcher theme.", error);
+  }
+  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.dataset.theme =
+    savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : prefersLight ? "light" : "dark";
+})();`;
+
 export const metadata: Metadata = {
   title: "The Searcher — Illustration Desk",
   description: "The pictures behind the paper. Made by the people who make it.",
@@ -31,5 +45,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="dark" data-scroll-behavior="smooth"><body><PrototypeProvider><SiteShell>{children}</SiteShell></PrototypeProvider></body></html>;
+  return <html lang="en" data-theme="dark" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head><body><PrototypeProvider><SiteShell>{children}</SiteShell></PrototypeProvider></body></html>;
 }
