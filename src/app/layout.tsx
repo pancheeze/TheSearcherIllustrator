@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from "next";
+import { SiteShell } from "@/components/site-shell";
+import { PrototypeProvider } from "@/lib/state";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "The Searcher — Illustration Desk",
+  description: "The pictures behind the paper. Made by the people who make it.",
+  applicationName: "The Searcher Illustration Desk",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "Searcher Desk",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0A0A0A",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" data-theme="dark"><body><PrototypeProvider><SiteShell>{children}</SiteShell></PrototypeProvider></body></html>;
+}
