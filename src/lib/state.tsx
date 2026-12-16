@@ -32,9 +32,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
-        const parsed = JSON.parse(saved) as { role?: Role; theme?: "dark" | "light"; posts?: Artwork[] };
+        const parsed = JSON.parse(saved) as { role?: Role; posts?: Artwork[] };
         if (parsed.role) setRole(parsed.role);
-        if (parsed.theme) setTheme(parsed.theme);
         if (parsed.posts) {
           setPosts(parsed.posts.map((post) => ({
             ...post,
@@ -49,7 +48,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ role, theme, posts }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ role, posts }));
     document.documentElement.dataset.theme = theme;
   }, [role, theme, posts]);
 

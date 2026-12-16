@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="2" r=".55" fill="#F4F1EC" opacity=".38"/>
+      <circle cx="6" cy="5" r=".45" fill="#F4F1EC" opacity=".28"/>
+      <circle cx="3" cy="7" r=".35" fill="#0A0A0A" opacity=".48"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="64" fill="url(#grain)"/>
+</svg>

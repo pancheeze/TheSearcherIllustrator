@@ -14,8 +14,12 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 
@@ -26,5 +30,5 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="dark"><body><PrototypeProvider><SiteShell>{children}</SiteShell></PrototypeProvider></body></html>;
+  return <html lang="en" data-theme="dark" data-scroll-behavior="smooth"><body><PrototypeProvider><SiteShell>{children}</SiteShell></PrototypeProvider></body></html>;
 }

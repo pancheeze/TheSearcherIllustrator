@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Use the header's **View as** switch to preview Visitor, Member, and Admin. The mode toggle switches between the dark and paper themes. Role, theme, submissions, and critique changes are kept in this browser's local storage; use the browser console to clear `searcher-prototype` and restore the original sample set.
+Open [http://localhost:3000](http://localhost:3000). Use the header's **View as** switch to preview Visitor, Member, and Admin. The theme toggle switches between dark and paper themes; public showcase pages default to dark, while staff writing and admin pages default to paper. Role, submissions, and critique changes are kept in this browser's local storage; use the browser console to clear `searcher-prototype` and restore the original sample set.
 
 ## Routes
 
@@ -31,4 +31,4 @@ The upload accepts image MIME types up to 10 MB and shows a local preview. In th
 
 ## Visual system
 
-The CSS variables in [`src/app/globals.css`](./src/app/globals.css) define the black, warm paper, maroon, red, bright red, and gray palette. Google Fonts supply Anton, Libre Caslon Text, Special Elite, Courier Prime, and Reenie Beanie. The header uses a plain text wordmark until the official logo is supplied. The web manifest and red/black app icon are in `src/app/manifest.ts` and `public/icon.svg`; browsers require a secure context for installation except on localhost.
+The CSS variables in [`src/app/globals.css`](./src/app/globals.css) define the black, warm paper, maroon, red, bright red, and gray palette. Google Fonts supply Anton, Libre Caslon Text, Special Elite, Courier Prime, and Reenie Beanie. The header uses a plain text wordmark until the official logo is supplied. The web manifest is in `src/app/manifest.ts`; red/black app icons are in `public/`. Browsers require a secure context for installation except on localhost.
