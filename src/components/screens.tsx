@@ -51,7 +51,7 @@ export function HomeScreen() {
       <div className="section-heading"><div><p className="eyebrow">THE WALL / RECENT FINDS</p><h2>Marked for keeping.</h2></div><Link className="text-link" href="/gallery">VIEW THE GALLERY ↗</Link></div>
       <div className="art-grid home-grid">{featured.slice(1).map((artwork, index) => <div key={artwork.id} className={index === 0 ? "offset-card" : ""}><ArtworkCard artwork={artwork} /></div>)}</div>
     </section>
-    <section className="about-strip"><span className="about-number">06</span><p>We draw for the stories that don’t fit in the headline.<br /><strong>Illustration desk. The Searcher.</strong></p><Link className="text-link" href="/login">COME DRAW WITH US ↗</Link></section>
+    <section className="about-strip"><div className="about-inner"><div className="about-count"><span className="about-number">06</span><span className="about-count-label">ILLUSTRATORS ON FILE</span></div><p>We draw for the stories that don’t fit in the headline.<br /><strong>Illustration desk. The Searcher.</strong></p><Link className="text-link" href="/login">COME DRAW WITH US ↗</Link></div></section>
   </div>;
 }
 
