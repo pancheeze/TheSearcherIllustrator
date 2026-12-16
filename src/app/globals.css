@@ -791,3 +791,61 @@ html[data-theme="dark"] .critique-note p strong { color: var(--paper); }
     white-space: normal;
   }
 }
+
+.artwork-back {
+  width: 100%;
+  max-width: var(--site-max-width);
+  margin: 0 auto;
+  padding: 18px var(--site-gutter) 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bright-red);
+  outline-offset: 3px;
+}
+
+.tag-choice:focus-within {
+  outline: 2px solid var(--bright-red);
+  outline-offset: 3px;
+}
+
+.upload-drop:has(+ #art-upload:focus-visible) {
+  outline: 2px solid var(--bright-red);
+  outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+  button,
+  .text-link,
+  .tag,
+  .filter-chip,
+  .tag-choice,
+  .mobile-nav a {
+    min-height: 44px;
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .artwork-back {
+    padding: 14px 18px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spotlight-reveal {
+    clip-path: inset(0) !important;
+  }
+}

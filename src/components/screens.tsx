@@ -83,6 +83,7 @@ export function ArtworkScreen({ id }: { id: string }) {
     setWhatWorks(""); setWhatNot("");
   }
   return <div className="artwork-detail">
+    <div className="artwork-back"><Link className="text-link" href="/gallery">← BACK TO GALLERY</Link></div>
     <div className="artwork-hero"><ArtworkVisual palette={artwork.palette} title={artwork.title} className="detail-visual" /><div className="detail-index">FILE {artwork.id.toUpperCase()} / 2026</div></div>
     <div className="artwork-detail-grid">
       <section className="artwork-meta">
